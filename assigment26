@@ -1,1 +1,192 @@
 
+class User:
+    def __init__(self,name,lastname,age, username, password):
+        self.name = name
+        self.lastname = lastname
+        self.age = age
+        self.username = username
+        self.password = password
+
+def password_validator(user):
+    if len(user.password) < 8:
+        return False
+    
+    if not any(char.isdigit() for char in user.password):
+        return False
+    
+    if not any(char.isupper() for char in user.password):
+        return False
+    
+    if not any(char.islower() for char in user.password):
+        return False
+    
+    special_chars = "!@#$%^&*()"
+    if not any(char in special_chars for char in user.password):
+        return False
+   
+    for char in user.password:
+        if user.password.count(char) > 2:
+            return False
+
+    if user.name.lower() in user.password.lower():
+     return False
+
+    if user.lastname.lower() in user.password.lower():
+     return False
+
+    if str(user.age) in user.password:
+        return False
+    return True
+
+import pytest
+from password import User, password_validator
+
+
+@pytest.fixture
+def user():
+    return User("Nika", "Beridze", 25, "nika25", "GoodPass1!")
+
+
+def test_password_validator_valid(user):
+    assert password_validator(user) == True
+
+
+def test_short_password(user):
+    user.password = "abc"
+    assert password_validator(user) == False
+
+
+def test_no_uppercase(user):
+    user.password = "goodpass1!"
+    assert password_validator(user) == False
+
+
+def test_no_lowercase(user):
+    user.password = "GOODPASS1!"
+    assert password_validator(user) == False
+
+
+def test_no_digits(user):
+    user.password = "GoodPass!"
+    assert password_validator(user) == False
+
+
+def test_no_special_characters(user):
+    user.password = "GoodPass1"
+    assert password_validator(user) == False
+
+
+def test_too_many_repeated_characters(user):
+    user.password = "GoodPass1!!!"
+    assert password_validator(user) == False
+
+
+def test_password_contains_name(user):
+    user.password = "GoodPass1!Nika"
+    assert password_validator(user) == False
+
+
+def test_password_contains_lastname(user):
+    user.password = "GoodPass1!Beridze"
+    assert password_validator(user) == False
+
+
+def test_password_contains_age(user):
+    user.password = "GoodPass1!25"
+    assert password_validator(user) == False
+
+
+def test_two_repeated_characters(user):
+    user.password = "GoodPass1!!"
+    assert password_validator(user) == True
+
+def test_invalid_special_character(user):
+    user.password = "GoodPass1?"
+    assert password_validator(user) == False
+
+def test_no_special_character(user):
+    user.password = "GoodPass1"
+    assert password_validator(user) == False
+
+def test_password_contains_name_uppercase(user):
+    user.password = "GoodPass1!NIKA"
+    assert password_validator(user) == False
+
+def test_password_contains_lastname_lowercase(user):
+    user.password = "GoodPass1!beridze"
+    assert password_validator(user) == False
+
+
+def test_minimum_length_password(user):
+    user.password = "Abc1!xyz"
+    assert password_validator(user) == True
+
+
+def test_two_uppercase_letters(user):
+    user.password = "ABgood1!"
+    assert password_validator(user) == True
+
+
+def test_two_lowercase_letters(user):
+    user.password = "GoodP1!!"
+    assert password_validator(user) == True
+
+
+def test_multiple_digits(user):
+    user.password = "GoodPass12!"
+    assert password_validator(user) == True
+
+
+def test_multiple_special_characters(user):
+    user.password = "GoodPass1!@"
+    assert password_validator(user) == True
+
+
+def test_character_repeated_three_times(user):
+    user.password = "Abbb1!xy"
+    assert password_validator(user) == False
+
+
+def test_character_repeated_four_times(user):
+    user.password = "Abbbb1!x"
+    assert password_validator(user) == False
+
+
+def test_password_contains_age_only(user):
+    user.password = "GoodPass25!"
+    assert password_validator(user) == False
+
+
+def test_password_contains_name_mixed_case(user):
+    user.password = "GoodPass1!NiKa"
+    assert password_validator(user) == False
+
+
+def test_password_contains_lastname_uppercase(user):
+    user.password = "GoodPass1!BERIDZE"
+    assert password_validator(user) == False
+
+
+def test_only_lowercase(user):
+    user.password = "goodpassword"
+    assert password_validator(user) == False
+
+
+def test_only_uppercase(user):
+    user.password = "GOODPASSWORD"
+    assert password_validator(user) == False
+
+
+def test_only_digits(user):
+    user.password = "123456789"
+    assert password_validator(user) == False
+
+
+def test_only_special_characters(user):
+    user.password = "!@#$%^&*()"
+    assert password_validator(user) == False
+
+
+def test_special_character_repeated_twice(user):
+    user.password = "GoodPass1$$"
+    assert password_validator(user) == True
